@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: sir-transparency-platform
+  datasource:
+    url: jdbc:postgresql://localhost:5432/practice
+    username: postgres
+    password: xxx34410
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 4
+      pool-name: sir-postgres-pool
+  flyway:
+    enabled: true
+  jpa:
+    # Forces Hibernate to wait until Flyway migrations finish before validating
+    deferred-datasource-initialization: true
+    # Force the PostgreSQL dialect explicitly to bypass metadata auto-detection
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
+
+server:
+  port: ${PORT:8080}
+
+sir:
+  identity:
+    salt: ${SIR_IDENTITY_SALT:replace-with-runtime-secret}
+  death-registry:
+    endpoints: ${SIR_DEATH_ENDPOINTS:http://localhost:9091/registry/death,http://localhost:9092/registry/death}

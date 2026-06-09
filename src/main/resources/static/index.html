@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIR Transparency Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Electoral Roll SIR</p>
+        <h1>Transparency Dashboard</h1>
+      </div>
+      <div class="status-pill" id="connectionState">Ready</div>
+    </header>
+
+    <section class="input-panel" aria-labelledby="inputTitle">
+      <div>
+        <h2 id="inputTitle">Revision File Input</h2>
+        <p class="panel-copy">Upload a revision CSV to generate delta counts and refresh booth-level risk indicators.</p>
+      </div>
+      <form id="uploadForm" class="upload-form">
+        <label>
+          <span>Revision year</span>
+          <input id="revisionCycleYear" name="revisionCycleYear" type="number" min="2000" max="2100" value="2026" required>
+        </label>
+        <label class="file-drop">
+          <span id="fileName">Choose CSV file</span>
+          <input id="fileInput" name="file" type="file" accept=".csv,text/csv" required>
+        </label>
+        <button type="submit">Upload</button>
+      </form>
+    </section>
+
+    <section class="input-panel compare-panel" aria-labelledby="compareTitle">
+      <div>
+        <h2 id="compareTitle">Old List / New List Review</h2>
+        <p class="panel-copy">Compare two CSV lists before persistence and inspect individual reasons for add, delete, or modification decisions.</p>
+      </div>
+      <form id="compareForm" class="compare-form">
+        <label class="file-drop">
+          <span id="oldListName">Old list CSV</span>
+          <input id="oldListInput" name="oldList" type="file" accept=".csv,text/csv" required>
+        </label>
+        <label class="file-drop">
+          <span id="newListName">New list CSV</span>
+          <input id="newListInput" name="newList" type="file" accept=".csv,text/csv" required>
+        </label>
+        <button type="submit">Compare</button>
+      </form>
+    </section>
+
+    <section class="metrics-grid compare-metrics" aria-label="Comparison result">
+      <article class="metric">
+        <span>Old records</span>
+        <strong id="oldRecords">0</strong>
+      </article>
+      <article class="metric">
+        <span>New records</span>
+        <strong id="newRecords">0</strong>
+      </article>
+      <article class="metric add">
+        <span>To add</span>
+        <strong id="compareAdditions">0</strong>
+      </article>
+      <article class="metric del">
+        <span>To delete</span>
+        <strong id="compareDeletions">0</strong>
+      </article>
+      <article class="metric mod">
+        <span>To modify</span>
+        <strong id="compareModifications">0</strong>
+      </article>
+      <article class="metric clear">
+        <span>Unchanged</span>
+        <strong id="unchangedRecords">0</strong>
+      </article>
+    </section>
+
+    <section class="table-panel comparison-results" aria-labelledby="comparisonResultsTitle">
+      <div class="table-heading">
+        <h2 id="comparisonResultsTitle">Individual Difference Reasons</h2>
+        <span id="changeCount">0 changes</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Voter ID</th>
+              <th>Type</th>
+              <th>Name</th>
+              <th>Reason</th>
+              <th>Differences</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonTable">
+            <tr><td colspan="5" class="empty">Upload old and new lists to compare voter-level changes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="metrics-grid" aria-label="Ingestion result">
+      <article class="metric">
+        <span>Processed</span>
+        <strong id="processedRecords">0</strong>
+      </article>
+      <article class="metric add">
+        <span>Additions</span>
+        <strong id="additions">0</strong>
+      </article>
+      <article class="metric del">
+        <span>Deletions</span>
+        <strong id="deletions">0</strong>
+      </article>
+      <article class="metric mod">
+        <span>Modifications</span>
+        <strong id="modifications">0</strong>
+      </article>
+    </section>
+
+    <section class="dashboard-controls" aria-label="Dashboard filters">
+      <label>
+        <span>AC code</span>
+        <select id="acCode"></select>
+      </label>
+      <label>
+        <span>Booth</span>
+        <select id="boothNumber"></select>
+      </label>
+      <button id="refreshDashboard" type="button">Refresh</button>
+    </section>
+
+    <section class="risk-layout">
+      <div class="risk-panel">
+        <h2>Booth Risk Profile</h2>
+        <div class="risk-row">
+          <div><span class="dot red"></span>Confirmed duplicates</div>
+          <strong id="confirmedDuplicates">0</strong>
+        </div>
+        <div class="bar"><span id="duplicateBar"></span></div>
+        <div class="risk-row">
+          <div><span class="dot black"></span>Suspected deceased</div>
+          <strong id="suspectedDeceased">0</strong>
+        </div>
+        <div class="bar"><span id="deceasedBar"></span></div>
+        <div class="risk-row">
+          <div><span class="dot amber"></span>High-risk modifications</div>
+          <strong id="highRiskModifications">0</strong>
+        </div>
+        <div class="bar"><span id="modificationBar"></span></div>
+      </div>
+
+      <div class="table-panel">
+        <div class="table-heading">
+          <h2>Review Queue</h2>
+          <span id="recordCount">0 records</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Voter ID</th>
+                <th>EPIC</th>
+                <th>Name</th>
+                <th>Relative</th>
+                <th>Flags</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTable">
+              <tr><td colspan="5" class="empty">Upload a file or select a booth.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
